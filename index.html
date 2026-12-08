@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#081d21">
 <title>COSÉRI — Messagerie</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#081d21;color:#edf7f6}
@@ -15,7 +14,6 @@ header{height:70px;padding:0 20px;background:#102a2e;border-bottom:1px solid #25
 .logo{background:#12b8a6;color:#062426;font-weight:bold;font-size:22px;width:42px;height:42px;border-radius:13px;display:grid;place-items:center}
 .brand h1{font-size:22px;letter-spacing:2px}
 .brand p{font-size:11px;color:#91aeae;margin-top:3px}
-.header-icon{background:none;color:#d4e9e7;border:0;font-size:23px;cursor:pointer}
 main{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr}
 .sidebar{background:#0d2529;border-right:1px solid #254347;display:flex;flex-direction:column;min-height:0}
 .side-top{padding:20px}
@@ -26,7 +24,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr}
 .contact-list{overflow-y:auto;flex:1}
 .contact{display:flex;align-items:center;gap:12px;padding:15px 18px;border-top:1px solid #1b373b;cursor:pointer}
 .contact:hover,.contact.active{background:#19383b}
-.avatar{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:#1b7770;display:grid;place-items:center;font-size:19px;font-weight:bold}
+.avatar{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:#1b7770;display:grid;place-items:center;font-size:19px;font-weight:bold;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
 .contact-info{min-width:0;flex:1}
 .contact-info strong{display:block;font-size:14px;margin-bottom:5px}
 .contact-info small{display:block;color:#91aaaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -35,6 +34,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr}
 .chat-head{height:75px;padding:12px 20px;border-bottom:1px solid #254347;display:flex;align-items:center;gap:12px}
 .chat-head strong{font-size:15px}
 .chat-head small{display:block;color:#13c4ad;margin-top:5px}
+.header-icon{background:none;color:#d4e9e7;border:0;font-size:23px;cursor:pointer}
 .messages{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:12px}
 .welcome{margin:auto;text-align:center;color:#8da9a9;line-height:1.8;max-width:320px}
 .welcome .big{font-size:55px;margin-bottom:15px}
@@ -45,11 +45,17 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr}
 .composer{padding:14px 18px;border-top:1px solid #254347;display:flex;gap:10px;align-items:center}
 .composer input{flex:1;min-width:0;background:#19363a;border:1px solid #315256;border-radius:25px;padding:14px;color:white;outline:none}
 .send{width:48px;height:48px;border:0;border-radius:50%;background:#12b8a6;color:#062426;font-size:20px;cursor:pointer}
-.overlay{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
-.modal{background:#102a2e;border:1px solid #315256;border-radius:18px;padding:23px;width:100%;max-width:380px}
+.overlay{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:20px;z-index:5;overflow-y:auto}
+.modal{background:#102a2e;border:1px solid #315256;border-radius:18px;padding:23px;width:100%;max-width:400px;margin:auto}
 .modal h2{margin-bottom:18px}
-.modal input{width:100%;padding:13px;margin:8px 0;background:#19363a;border:1px solid #315256;border-radius:9px;color:white}
-.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:15px}
+.field-label{display:block;color:#a9c3c1;font-size:13px;margin:12px 0 7px}
+.modal input,.modal select{width:100%;padding:13px;margin:0;background:#19363a;border:1px solid #315256;border-radius:9px;color:white}
+.modal select{color-scheme:dark}
+.photo-area{display:flex;align-items:center;gap:14px;margin:8px 0 14px}
+.photo-preview{width:76px;height:76px;border-radius:50%;background:#1b7770;display:grid;place-items:center;overflow:hidden;font-size:25px;font-weight:bold;flex-shrink:0}
+.photo-preview img{width:100%;height:100%;object-fit:cover}
+.photo-help{font-size:12px;color:#91aeae;line-height:1.5}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 .cancel{background:#294347;color:white;border:0;padding:11px 15px;border-radius:9px}
 .danger{background:#963d45;color:white;border:0;padding:9px 12px;border-radius:9px;cursor:pointer;margin-left:auto}
 footer{text-align:center;padding:10px;color:#67898a;font-size:11px;background:#0d2529}
@@ -63,17 +69,12 @@ body.chat-open .chat{display:flex}
 }
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <header>
 <div class="brand">
 <div class="logo">C</div>
-<div>
-<h1>COSÉRI</h1>
-<p>Chaque conversation a son histoire.</p>
-</div>
+<div><h1>COSÉRI</h1><p>Chaque conversation a son histoire.</p></div>
 </div>
 <div id="saveStatus" style="font-size:11px;color:#12b8a6">Sauvegarde activée</div>
 </header>
@@ -93,13 +94,8 @@ body.chat-open .chat{display:flex}
 <section class="chat">
 <div class="chat-head" id="chatHead">
 <div class="avatar">C</div>
-<div>
-<strong>COSÉRI</strong>
-<small>Votre messagerie intelligente</small>
+<div><strong>COSÉRI</strong><small>Votre messagerie intelligente</small></div>
 </div>
-<button class="header-icon" style="margin-left:auto" onclick="backToContacts()">‹</button>
-</div>
-
 <div class="messages" id="messages">
 <div class="welcome">
 <div class="big">💬</div>
@@ -107,22 +103,41 @@ body.chat-open .chat{display:flex}
 <p>Ajoutez un contact pour commencer une conversation.</p>
 </div>
 </div>
-
 <div class="composer">
 <input id="messageInput" placeholder="Écrire un message..." onkeydown="if(event.key==='Enter')sendMessage()">
 <button class="send" onclick="sendMessage()">➤</button>
 </div>
 </section>
 </main>
-
 <footer>COSÉRI © 2026 — Messagerie en construction</footer>
 </div>
 
 <div class="overlay" id="overlay">
 <div class="modal">
 <h2>Nouveau contact</h2>
-<input id="contactName" placeholder="Nom du contact">
-<input id="contactRole" placeholder="Relation (ami, famille, etc.)">
+<label class="field-label">Photo de profil</label>
+<div class="photo-area">
+<div class="photo-preview" id="photoPreview">C</div>
+<div style="flex:1">
+<input id="contactPhoto" type="file" accept="image/*" onchange="previewPhoto(event)">
+<p class="photo-help">Choisis une image dans la galerie de ton téléphone. Elle sera automatiquement redimensionnée.</p>
+</div>
+</div>
+<label class="field-label" for="contactName">Nom du contact</label>
+<input id="contactName" placeholder="Ex. Clémence">
+<label class="field-label" for="contactRole">Relation</label>
+<select id="contactRole">
+<option value="Ami(e)">Ami(e)</option>
+<option value="Petite amie">Petite amie</option>
+<option value="Petit ami">Petit ami</option>
+<option value="Maman">Maman</option>
+<option value="Papa">Papa</option>
+<option value="Frère">Frère</option>
+<option value="Sœur">Sœur</option>
+<option value="Famille">Famille</option>
+<option value="Collègue">Collègue</option>
+<option value="Autre">Autre</option>
+</select>
 <div class="modal-actions">
 <button class="cancel" onclick="closeModal()">Annuler</button>
 <button class="add" onclick="addContact()">Créer</button>
@@ -131,20 +146,17 @@ body.chat-open .chat{display:flex}
 </div>
 
 <script>
-const STORAGE_KEY = "coseri_data_v1";
-
-let contacts = [];
-let selected = null;
+const STORAGE_KEY="coseri_data_v1";
+let contacts=[];
+let selected=null;
+let newPhoto="";
 
 function saveData(){
 try{
-localStorage.setItem(STORAGE_KEY,JSON.stringify({
-contacts:contacts,
-selected:selected
-}));
+localStorage.setItem(STORAGE_KEY,JSON.stringify({contacts:contacts,selected:selected}));
 document.getElementById("saveStatus").textContent="Données sauvegardées";
 }catch(error){
-document.getElementById("saveStatus").textContent="Erreur de sauvegarde";
+document.getElementById("saveStatus").textContent="Stockage plein : image trop volumineuse";
 console.error(error);
 }
 }
@@ -161,6 +173,7 @@ selected=data.selected;
 contacts=[];
 selected=null;
 }
+contacts=contacts.map(c=>({...c,photo:c.photo||null,role:c.role||"Contact",messages:Array.isArray(c.messages)?c.messages:[]}));
 renderContacts();
 if(contacts.some(c=>c.id===selected)){
 selectContact(selected);
@@ -171,6 +184,9 @@ renderMessages();
 }
 
 function openModal(){
+newPhoto="";
+document.getElementById("contactPhoto").value="";
+document.getElementById("photoPreview").innerHTML="C";
 document.getElementById("overlay").style.display="flex";
 document.getElementById("contactName").focus();
 }
@@ -179,25 +195,47 @@ function closeModal(){
 document.getElementById("overlay").style.display="none";
 }
 
+function previewPhoto(event){
+const file=event.target.files&&event.target.files[0];
+if(!file)return;
+if(!file.type.startsWith("image/")){
+alert("Choisis un fichier image.");
+return;
+}
+const reader=new FileReader();
+reader.onload=function(e){
+const img=new Image();
+img.onload=function(){
+const canvas=document.createElement("canvas");
+const max=240;
+const scale=Math.min(1,max/Math.max(img.width,img.height));
+canvas.width=Math.round(img.width*scale);
+canvas.height=Math.round(img.height*scale);
+canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+newPhoto=canvas.toDataURL("image/jpeg",0.72);
+document.getElementById("photoPreview").innerHTML='<img src="'+newPhoto+'" alt="Aperçu de la photo">';
+};
+img.src=e.target.result;
+};
+reader.readAsDataURL(file);
+}
+
 function addContact(){
 const name=document.getElementById("contactName").value.trim();
-const role=document.getElementById("contactRole").value.trim();
-
+const role=document.getElementById("contactRole").value;
 if(!name){
 alert("Entre le nom du contact.");
 return;
 }
-
 const contact={
 id:Date.now(),
 name:name,
-role:role||"Contact",
+role:role,
+photo:newPhoto||null,
 messages:[]
 };
-
 contacts.push(contact);
 document.getElementById("contactName").value="";
-document.getElementById("contactRole").value="";
 closeModal();
 selected=contact.id;
 saveData();
@@ -205,47 +243,38 @@ renderContacts();
 selectContact(contact.id);
 }
 
+function avatarHTML(c){
+return c.photo
+?'<img src="'+c.photo+'" alt="Photo de '+escapeHTML(c.name)+'">'
+:escapeHTML(c.name.charAt(0).toUpperCase());
+}
+
 function renderContacts(){
 const list=document.getElementById("contactList");
 const query=document.getElementById("search").value.toLowerCase();
-
-const filtered=contacts.filter(c=>
-(c.name+" "+c.role).toLowerCase().includes(query)
-);
-
+const filtered=contacts.filter(c=>(c.name+" "+c.role).toLowerCase().includes(query));
 if(!filtered.length){
 list.innerHTML='<div class="empty">Aucun contact trouvé.<br>Ajoutez votre premier contact.</div>';
 return;
 }
-
-list.innerHTML=filtered.map(c=>`
-<div class="contact ${selected===c.id?"active":""}" onclick="selectContact(${c.id})">
-<div class="avatar">${escapeHTML(c.name.charAt(0).toUpperCase())}</div>
-<div class="contact-info">
-<strong>${escapeHTML(c.name)}</strong>
-<small>${escapeHTML(c.messages.length?c.messages[c.messages.length-1].text:c.role)}</small>
-</div>
-</div>
-`).join("");
+list.innerHTML=filtered.map(c=>
+'<div class="contact '+(selected===c.id?"active":"")+'" onclick="selectContact('+c.id+')">'+
+'<div class="avatar">'+avatarHTML(c)+'</div>'+
+'<div class="contact-info"><strong>'+escapeHTML(c.name)+'</strong>'+
+'<small>'+escapeHTML(c.messages.length?c.messages[c.messages.length-1].text:c.role)+'</small></div></div>'
+).join("");
 }
 
 function selectContact(id){
 selected=id;
 const c=contacts.find(x=>x.id===id);
 if(!c)return;
-
 document.body.classList.add("chat-open");
-
-document.getElementById("chatHead").innerHTML=`
-<button class="header-icon" onclick="backToContacts()">‹</button>
-<div class="avatar">${escapeHTML(c.name.charAt(0).toUpperCase())}</div>
-<div>
-<strong>${escapeHTML(c.name)}</strong>
-<small>${escapeHTML(c.role)}</small>
-</div>
-<button class="danger" onclick="deleteContact(${c.id})">Supprimer</button>
-`;
-
+document.getElementById("chatHead").innerHTML=
+'<button class="header-icon" onclick="backToContacts()">‹</button>'+
+'<div class="avatar">'+avatarHTML(c)+'</div>'+
+'<div><strong>'+escapeHTML(c.name)+'</strong><small>'+escapeHTML(c.role)+'</small></div>'+
+'<button class="danger" onclick="deleteContact('+c.id+')">Supprimer</button>';
 renderContacts();
 renderMessages();
 saveData();
@@ -254,34 +283,18 @@ saveData();
 function renderMessages(){
 const c=contacts.find(x=>x.id===selected);
 const area=document.getElementById("messages");
-
 if(!c){
-area.innerHTML=`
-<div class="welcome">
-<div class="big">💬</div>
-<h2>Bienvenue dans COSÉRI</h2>
-<p>Ajoutez un contact pour commencer une conversation.</p>
-</div>`;
+area.innerHTML='<div class="welcome"><div class="big">💬</div><h2>Bienvenue dans COSÉRI</h2><p>Ajoutez un contact pour commencer une conversation.</p></div>';
 return;
 }
-
 if(!c.messages.length){
-area.innerHTML=`
-<div class="welcome">
-<div class="big">👋</div>
-<h2>Conversation ouverte</h2>
-<p>Envoyez votre premier message à ${escapeHTML(c.name)}.</p>
-</div>`;
+area.innerHTML='<div class="welcome"><div class="big">👋</div><h2>Conversation ouverte</h2><p>Envoyez votre premier message à '+escapeHTML(c.name)+'.</p></div>';
 return;
 }
-
-area.innerHTML=c.messages.map(m=>`
-<div class="bubble ${m.mine?"mine":"theirs"}">
-${escapeHTML(m.text)}
-<span class="time">${escapeHTML(m.time)}</span>
-</div>
-`).join("");
-
+area.innerHTML=c.messages.map(m=>
+'<div class="bubble '+(m.mine?"mine":"theirs")+'">'+escapeHTML(m.text)+
+'<span class="time">'+escapeHTML(m.time)+'</span></div>'
+).join("");
 area.scrollTop=area.scrollHeight;
 }
 
@@ -289,18 +302,12 @@ function sendMessage(){
 const input=document.getElementById("messageInput");
 const text=input.value.trim();
 const c=contacts.find(x=>x.id===selected);
-
 if(!text||!c)return;
-
 c.messages.push({
 text:text,
 mine:true,
-time:new Date().toLocaleTimeString("fr-FR",{
-hour:"2-digit",
-minute:"2-digit"
-})
+time:new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})
 });
-
 input.value="";
 saveData();
 renderMessages();
@@ -309,6 +316,36 @@ renderContacts();
 
 function deleteContact(id){
 if(!confirm("Supprimer ce contact et toute sa conversation ?"))return;
+contacts=contacts.filter(c=>c.id!==id);
+if(selected===id)selected=null;
+saveData();
+renderContacts();
+renderMessages();
+if(!selected){
+document.getElementById("chatHead").innerHTML='<div class="avatar">C</div><div><strong>COSÉRI</strong><small>Votre messagerie intelligente</small></div>';
+backToContacts();
+}
+}
+
+function backToContacts(){
+document.body.classList.remove("chat-open");
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,ch=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[ch]));
+}
+
+loadData();
+</script>
+</body>
+</html>
+urn;
 
 contacts=contacts.filter(c=>c.id!==id);
 
