@@ -1,1 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b20">
+  <title>COSÉRI — Chaque conversation a son histoire</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    body {
+      font-family: Arial, sans-serif;
+      background: #071b20;
+      color: #f4fbfa;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      min-height: 100vh;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #18383d;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: #12b8a6;
+      color: #062426;
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    header h1 { font-size: 24px; letter-spacing: 2px; }
+    header p { color: #8ca9aa; font-size: 12px; margin-top: 4px; }
+
+    main {
+      flex: 1;
+      padding: 35px 22px;
+      display: grid;
+      place-items: center;
+    }
+
+    .welcome {
+      width: 100%;
+      max-width: 620px;
+      text-align: center;
+    }
+
+    .symbol {
+      font-size: 65px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: clamp(28px, 6vw, 43px);
+      margin-bottom: 14px;
+    }
+
+    .description {
+      color: #a5bdbe;
+      line-height: 1.7;
+      margin-bottom: 30px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 30px;
+      text-align: left;
+    }
+
+    .feature {
+      background: #102c31;
+      border: 1px solid #20454a;
+      border-radius: 14px;
+      padding: 16px;
+      color: #c5d9d9;
+      font-size: 14px;
+    }
+
+    .feature span {
+      display: block;
+      font-size: 23px;
+      margin-bottom: 9px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 15px 25px;
+      background: #12b8a6;
+      color: #062426;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover { background: #28d2bd; }
+
+    .note {
+      color: #78999b;
+      font-size: 12px;
+      margin-top: 18px;
+    }
+
+    footer {
+      padding: 20px;
+      text-align: center;
+      color: #66878a;
+      font-size: 12px;
+      border-top: 1px solid #18383d;
+    }
+
+    @media (max-width: 480px) {
+      main { padding: 25px 16px; }
+      .features { grid-template-columns: 1fr; }
+      header { padding: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">C</div>
+      <div>
+        <h1>COSÉRI</h1>
+        <p>Votre univers de conversations intelligentes</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <div class="symbol">💬</div>
+        <h2>Chaque conversation a son histoire.</h2>
+        <p class="description">
+          Découvrez une nouvelle expérience de messagerie.
+          Créez vos contacts, personnalisez leurs personnalités
+          et échangez avec eux grâce à l'intelligence artificielle.
+        </p>
+
+        <div class="features">
+          <div class="feature">
+            <span>👥</span>
+            Contacts personnalisés
+          </div>
+          <div class="feature">
+            <span>🧠</span>
+            Intelligence artificielle
+          </div>
+          <div class="feature">
+            <span>💬</span>
+            Conversations naturelles
+          </div>
+          <div class="feature">
+            <span>🔒</span>
+            Espace personnel
+          </div>
+        </div>
+
+        <button onclick="alert('Bienvenue dans COSÉRI ! La messagerie sera construite progressivement.')">
+          Découvrir COSÉRI
+        </button>
+
+        <p class="note">
+          Première version en construction.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      COSÉRI © 2026 — Chaque conversation a son histoire.
+    </footer>
+  </div>
+</body>
+  </html>
+  
