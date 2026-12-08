@@ -280,7 +280,9 @@ border:1px solid #315256;
 border-radius:18px;
 padding:23px;
 width:100%;
-max-width:400px;
+max-width:430px;
+max-height:90dvh;
+overflow-y:auto;
 margin:auto;
 }
 
@@ -293,7 +295,8 @@ font-size:13px;
 margin:12px 0 7px;
 }
 
-.modal input,.modal select{
+.modal input:not([type="checkbox"]):not([type="file"]),
+.modal select{
 width:100%;
 padding:13px;
 margin:0;
@@ -337,6 +340,49 @@ color:#91aeae;
 line-height:1.5;
 }
 
+.personality-box{
+margin-top:10px;
+padding:13px;
+background:#19363a;
+border:1px solid #315256;
+border-radius:11px;
+}
+
+.personality-intro{
+font-size:12px;
+color:#91aeae;
+line-height:1.5;
+margin-bottom:12px;
+}
+
+.personality-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:11px 8px;
+}
+
+.personality-option{
+display:flex;
+align-items:center;
+gap:8px;
+font-size:12px;
+color:#e1efed;
+cursor:pointer;
+}
+
+.personality-option input{
+width:17px;
+height:17px;
+accent-color:#12b8a6;
+flex-shrink:0;
+}
+
+.personality-count{
+margin-top:12px;
+font-size:11px;
+color:#12c4ad;
+}
+
 .modal-actions{
 display:flex;
 justify-content:flex-end;
@@ -377,6 +423,10 @@ main{grid-template-columns:1fr}
 body.chat-open .sidebar{display:none}
 body.chat-open .chat{display:flex}
 .chat-head{height:68px}
+}
+
+@media(max-width:360px){
+.personality-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -449,6 +499,7 @@ onkeydown="if(event.key==='Enter')sendMessage()"
 
 <div class="overlay" id="overlay">
 <div class="modal">
+
 <h2>Nouveau contact</h2>
 
 <label class="field-label">Photo de profil</label>
@@ -485,10 +536,87 @@ Elle sera automatiquement redimensionnée.
 <option value="Autre">Autre</option>
 </select>
 
+<label class="field-label">Personnalité du contact</label>
+
+<div class="personality-box">
+<p class="personality-intro">
+Tu peux choisir plusieurs traits. Ils formeront ensemble la personnalité de ton contact.
+</p>
+
+<div class="personality-grid">
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Gentil et attentionné">
+Gentil et attentionné
+</label>
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Romantique et affectueux">
+Romantique et affectueux
+</label>
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Drôle et amusant">
+Drôle et amusant
+</label>
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Sérieux et intelligent">
+Sérieux et intelligent
+</label>
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Timide et réservé">
+Timide et réservé
+</label>
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Jaloux et possessif">
+Jaloux et possessif
+</label>
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Protecteur et rassurant">
+Protecteur et rassurant
+</label>
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Mystérieux et calme">
+Mystérieux et calme
+</label>
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Bavard">
+Bavard
+</label>
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Discret">
+Discret
+</label>
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Taquin et provocateur">
+Taquin et provocateur
+</label>
+
+<label class="personality-option">
+<input type="checkbox" name="personality" value="Sensible et émotif">
+Sensible et émotif
+</label>
+
+</div>
+
+<p class="personality-count" id="personalityCount">
+0 personnalité sélectionnée
+</p>
+</div>
+
 <div class="modal-actions">
 <button class="cancel" onclick="closeModal()">Annuler</button>
 <button class="add" onclick="addContact()">Créer</button>
 </div>
+
 </div>
 </div>
 
@@ -498,6 +626,29 @@ const STORAGE_KEY="coseri_data_v1";
 let contacts=[];
 let selected=null;
 let newPhoto="";
+
+function getSelectedPersonalities(){
+return Array.from(
+document.querySelectorAll('input[name="personality"]:checked')
+).map(input=>input.value);
+}
+
+function updatePersonalityCount(){
+const count=getSelectedPersonalities().length;
+document.getElementById("personalityCount").textContent=
+count+" personnalité"+(count>1?"s":"")+" sélectionnée"+(count>1?"s":"");
+}
+
+function clearPersonalities(){
+document.querySelectorAll('input[name="personality"]').forEach(input=>{
+input.checked=false;
+});
+updatePersonalityCount();
+}
+
+document.querySelectorAll('input[name="personality"]').forEach(input=>{
+input.addEventListener("change",updatePersonalityCount);
+});
 
 function saveData(){
 try{
@@ -529,6 +680,7 @@ contacts=contacts.map(c=>({
 ...c,
 photo:c.photo||null,
 role:c.role||"Contact",
+personalities:Array.isArray(c.personalities)?c.personalities:[],
 messages:Array.isArray(c.messages)?c.messages:[]
 }));
 
@@ -546,6 +698,9 @@ function openModal(){
 newPhoto="";
 document.getElementById("contactPhoto").value="";
 document.getElementById("photoPreview").innerHTML="C";
+document.getElementById("contactName").value="";
+document.getElementById("contactRole").value="Ami(e)";
+clearPersonalities();
 document.getElementById("overlay").style.display="flex";
 document.getElementById("contactName").focus();
 }
@@ -595,9 +750,185 @@ reader.readAsDataURL(file);
 function addContact(){
 const name=document.getElementById("contactName").value.trim();
 const role=document.getElementById("contactRole").value;
+const personalities=getSelectedPersonalities();
 
 if(!name){
 alert("Entre le nom du contact.");
+return;
+}
+
+const contact={
+id:Date.now(),
+name:name,
+role:role,
+photo:newPhoto||null,
+personalities:personalities,
+messages:[]
+};
+
+contacts.push(contact);
+closeModal();
+selected=contact.id;
+
+saveData();
+renderContacts();
+selectContact(contact.id);
+}
+
+function avatarHTML(c){
+return c.photo
+?'<img src="'+c.photo+'" alt="Photo de '+escapeHTML(c.name)+'">'
+:escapeHTML(c.name.charAt(0).toUpperCase());
+}
+
+function getPersonalityText(c){
+return c.personalities&&c.personalities.length
+?c.personalities.join(", ")
+:"Personnalité neutre";
+}
+
+function renderContacts(){
+const list=document.getElementById("contactList");
+const query=document.getElementById("search").value.toLowerCase();
+
+const filtered=contacts.filter(c=>
+(c.name+" "+c.role+" "+getPersonalityText(c)).toLowerCase().includes(query)
+);
+
+if(!filtered.length){
+list.innerHTML=
+'<div class="empty">Aucun contact trouvé.<br>Ajoutez votre premier contact.</div>';
+return;
+}
+
+list.innerHTML=filtered.map(c=>
+'<div class="contact '+(selected===c.id?"active":"")+
+'" onclick="selectContact('+c.id+')">'+
+'<div class="avatar">'+avatarHTML(c)+'</div>'+
+'<div class="contact-info"><strong>'+
+escapeHTML(c.name)+'</strong>'+
+'<small>'+
+escapeHTML(c.messages.length
+?c.messages[c.messages.length-1].text
+:c.role+" · "+getPersonalityText(c))+
+'</small></div></div>'
+).join("");
+}
+
+function selectContact(id){
+selected=id;
+const c=contacts.find(x=>x.id===id);
+if(!c)return;
+
+document.body.classList.add("chat-open");
+
+document.getElementById("chatHead").innerHTML=
+'<button class="header-icon" onclick="backToContacts()">‹</button>'+
+'<div class="avatar">'+avatarHTML(c)+'</div>'+
+'<div style="min-width:0"><strong>'+escapeHTML(c.name)+
+'</strong><small>'+escapeHTML(c.role+" · "+getPersonalityText(c))+
+'</small></div>'+
+'<button class="danger" onclick="deleteContact('+c.id+
+')">Supprimer</button>';
+
+renderContacts();
+renderMessages();
+saveData();
+}
+
+function renderMessages(){
+const c=contacts.find(x=>x.id===selected);
+const area=document.getElementById("messages");
+
+if(!c){
+area.innerHTML=
+'<div class="welcome"><div class="big">💬</div>'+
+'<h2>Bienvenue dans COSÉRI</h2>'+
+'<p>Ajoutez un contact pour commencer une conversation.</p></div>';
+return;
+}
+
+if(!c.messages.length){
+area.innerHTML=
+'<div class="welcome"><div class="big">👋</div>'+
+'<h2>Conversation ouverte</h2>'+
+'<p>Envoyez votre premier message à '+
+escapeHTML(c.name)+'.</p></div>';
+return;
+}
+
+area.innerHTML=c.messages.map(m=>
+'<div class="bubble '+(m.mine?"mine":"theirs")+'">'+
+escapeHTML(m.text)+
+'<span class="time">'+escapeHTML(m.time)+'</span></div>'
+).join("");
+
+area.scrollTop=area.scrollHeight;
+}
+
+function sendMessage(){
+const input=document.getElementById("messageInput");
+const text=input.value.trim();
+const c=contacts.find(x=>x.id===selected);
+
+if(!text||!c)return;
+
+c.messages.push({
+text:text,
+mine:true,
+time:new Date().toLocaleTimeString(
+"fr-FR",
+{hour:"2-digit",minute:"2-digit"}
+)
+});
+
+input.value="";
+saveData();
+renderMessages();
+renderContacts();
+}
+
+function deleteContact(id){
+if(!confirm("Supprimer ce contact et toute sa conversation ?"))return;
+
+contacts=contacts.filter(c=>c.id!==id);
+
+if(selected===id)selected=null;
+
+saveData();
+renderContacts();
+renderMessages();
+
+if(!selected){
+document.getElementById("chatHead").innerHTML=
+'<div class="avatar">C</div>'+
+'<div><strong>COSÉRI</strong>'+
+'<small>Votre messagerie intelligente</small></div>';
+
+backToContacts();
+}
+}
+
+function backToContacts(){
+document.body.classList.remove("chat-open");
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,ch=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[ch]));
+}
+
+loadData();
+</script>
+
+</body>
+</html>
+tact.");
 return;
 }
 
