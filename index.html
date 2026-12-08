@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#081d21">
 <title>COSÉRI — Messagerie</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#081d21;color:#edf7f6}
@@ -50,6 +51,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr}
 .modal input{width:100%;padding:13px;margin:8px 0;background:#19363a;border:1px solid #315256;border-radius:9px;color:white}
 .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:15px}
 .cancel{background:#294347;color:white;border:0;padding:11px 15px;border-radius:9px}
+.danger{background:#963d45;color:white;border:0;padding:9px 12px;border-radius:9px;cursor:pointer;margin-left:auto}
 footer{text-align:center;padding:10px;color:#67898a;font-size:11px;background:#0d2529}
 @media(max-width:650px){
 main{grid-template-columns:1fr}
@@ -61,14 +63,19 @@ body.chat-open .chat{display:flex}
 }
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <header>
 <div class="brand">
 <div class="logo">C</div>
-<div><h1>COSÉRI</h1><p>Chaque conversation a son histoire.</p></div>
+<div>
+<h1>COSÉRI</h1>
+<p>Chaque conversation a son histoire.</p>
 </div>
-<button class="header-icon" onclick="showInfo()" aria-label="Informations">⋮</button>
+</div>
+<div id="saveStatus" style="font-size:11px;color:#12b8a6">Sauvegarde activée</div>
 </header>
 
 <main>
@@ -80,30 +87,34 @@ body.chat-open .chat{display:flex}
 </div>
 <input class="search" id="search" placeholder="Rechercher une conversation..." oninput="renderContacts()">
 </div>
-<div class="contact-list" id="contactList">
-<div class="empty">Aucune conversation pour le moment.<br>Ajoutez votre premier contact.</div>
-</div>
+<div class="contact-list" id="contactList"></div>
 </aside>
 
-<section class="chat" id="chat">
+<section class="chat">
 <div class="chat-head" id="chatHead">
 <div class="avatar">C</div>
-<div><strong>COSÉRI</strong><small>Votre messagerie intelligente</small></div>
+<div>
+<strong>COSÉRI</strong>
+<small>Votre messagerie intelligente</small>
+</div>
 <button class="header-icon" style="margin-left:auto" onclick="backToContacts()">‹</button>
 </div>
+
 <div class="messages" id="messages">
 <div class="welcome">
 <div class="big">💬</div>
 <h2>Bienvenue dans COSÉRI</h2>
-<p>Choisissez un contact ou ajoutez une personne pour commencer une conversation.</p>
+<p>Ajoutez un contact pour commencer une conversation.</p>
 </div>
 </div>
+
 <div class="composer">
 <input id="messageInput" placeholder="Écrire un message..." onkeydown="if(event.key==='Enter')sendMessage()">
-<button class="send" onclick="sendMessage()" aria-label="Envoyer">➤</button>
+<button class="send" onclick="sendMessage()">➤</button>
 </div>
 </section>
 </main>
+
 <footer>COSÉRI © 2026 — Messagerie en construction</footer>
 </div>
 
@@ -114,92 +125,227 @@ body.chat-open .chat{display:flex}
 <input id="contactRole" placeholder="Relation (ami, famille, etc.)">
 <div class="modal-actions">
 <button class="cancel" onclick="closeModal()">Annuler</button>
-<button class="add" onclick="addContact()">Créer le contact</button>
+<button class="add" onclick="addContact()">Créer</button>
 </div>
 </div>
 </div>
 
 <script>
-let contacts=[];
-let selected=null;
+const STORAGE_KEY = "coseri_data_v1";
+
+let contacts = [];
+let selected = null;
+
+function saveData(){
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify({
+contacts:contacts,
+selected:selected
+}));
+document.getElementById("saveStatus").textContent="Données sauvegardées";
+}catch(error){
+document.getElementById("saveStatus").textContent="Erreur de sauvegarde";
+console.error(error);
+}
+}
+
+function loadData(){
+try{
+const saved=localStorage.getItem(STORAGE_KEY);
+if(saved){
+const data=JSON.parse(saved);
+contacts=Array.isArray(data.contacts)?data.contacts:[];
+selected=data.selected;
+}
+}catch(error){
+contacts=[];
+selected=null;
+}
+renderContacts();
+if(contacts.some(c=>c.id===selected)){
+selectContact(selected);
+}else{
+selected=null;
+renderMessages();
+}
+}
 
 function openModal(){
-document.getElementById('overlay').style.display='flex';
-document.getElementById('contactName').focus();
+document.getElementById("overlay").style.display="flex";
+document.getElementById("contactName").focus();
 }
+
 function closeModal(){
-document.getElementById('overlay').style.display='none';
+document.getElementById("overlay").style.display="none";
 }
+
 function addContact(){
-const name=document.getElementById('contactName').value.trim();
-const role=document.getElementById('contactRole').value.trim();
-if(!name){alert('Entre le nom du contact.');return;}
-const contact={id:Date.now(),name,role:role||'Contact',messages:[]};
+const name=document.getElementById("contactName").value.trim();
+const role=document.getElementById("contactRole").value.trim();
+
+if(!name){
+alert("Entre le nom du contact.");
+return;
+}
+
+const contact={
+id:Date.now(),
+name:name,
+role:role||"Contact",
+messages:[]
+};
+
 contacts.push(contact);
-document.getElementById('contactName').value='';
-document.getElementById('contactRole').value='';
+document.getElementById("contactName").value="";
+document.getElementById("contactRole").value="";
 closeModal();
+selected=contact.id;
+saveData();
 renderContacts();
 selectContact(contact.id);
 }
+
 function renderContacts(){
-const list=document.getElementById('contactList');
-const query=document.getElementById('search').value.toLowerCase();
-const filtered=contacts.filter(c=>(c.name+' '+c.role).toLowerCase().includes(query));
+const list=document.getElementById("contactList");
+const query=document.getElementById("search").value.toLowerCase();
+
+const filtered=contacts.filter(c=>
+(c.name+" "+c.role).toLowerCase().includes(query)
+);
+
 if(!filtered.length){
-list.innerHTML='<div class="empty">Aucun contact trouvé.</div>';
+list.innerHTML='<div class="empty">Aucun contact trouvé.<br>Ajoutez votre premier contact.</div>';
 return;
 }
+
 list.innerHTML=filtered.map(c=>`
-<div class="contact ${selected===c.id?'active':''}" onclick="selectContact(${c.id})">
+<div class="contact ${selected===c.id?"active":""}" onclick="selectContact(${c.id})">
 <div class="avatar">${escapeHTML(c.name.charAt(0).toUpperCase())}</div>
 <div class="contact-info">
 <strong>${escapeHTML(c.name)}</strong>
 <small>${escapeHTML(c.messages.length?c.messages[c.messages.length-1].text:c.role)}</small>
 </div>
-</div>`).join('');
+</div>
+`).join("");
 }
+
 function selectContact(id){
 selected=id;
 const c=contacts.find(x=>x.id===id);
 if(!c)return;
-document.body.classList.add('chat-open');
-document.getElementById('chatHead').innerHTML=`
+
+document.body.classList.add("chat-open");
+
+document.getElementById("chatHead").innerHTML=`
 <button class="header-icon" onclick="backToContacts()">‹</button>
 <div class="avatar">${escapeHTML(c.name.charAt(0).toUpperCase())}</div>
-<div><strong>${escapeHTML(c.name)}</strong><small>${escapeHTML(c.role)}</small></div>`;
+<div>
+<strong>${escapeHTML(c.name)}</strong>
+<small>${escapeHTML(c.role)}</small>
+</div>
+<button class="danger" onclick="deleteContact(${c.id})">Supprimer</button>
+`;
+
 renderContacts();
 renderMessages();
+saveData();
 }
+
 function renderMessages(){
 const c=contacts.find(x=>x.id===selected);
-const area=document.getElementById('messages');
-if(!c||!c.messages.length){
-area.innerHTML='<div class="welcome"><div class="big">👋</div><h2>Conversation ouverte</h2><p>Envoyez votre premier message à '+escapeHTML(c?c.name:'ce contact')+'.</p></div>';
+const area=document.getElementById("messages");
+
+if(!c){
+area.innerHTML=`
+<div class="welcome">
+<div class="big">💬</div>
+<h2>Bienvenue dans COSÉRI</h2>
+<p>Ajoutez un contact pour commencer une conversation.</p>
+</div>`;
 return;
 }
+
+if(!c.messages.length){
+area.innerHTML=`
+<div class="welcome">
+<div class="big">👋</div>
+<h2>Conversation ouverte</h2>
+<p>Envoyez votre premier message à ${escapeHTML(c.name)}.</p>
+</div>`;
+return;
+}
+
 area.innerHTML=c.messages.map(m=>`
-<div class="bubble ${m.mine?'mine':'theirs'}">
+<div class="bubble ${m.mine?"mine":"theirs"}">
 ${escapeHTML(m.text)}
-<span class="time">${m.time}</span>
-</div>`).join('');
+<span class="time">${escapeHTML(m.time)}</span>
+</div>
+`).join("");
+
 area.scrollTop=area.scrollHeight;
 }
+
 function sendMessage(){
-const input=document.getElementById('messageInput');
+const input=document.getElementById("messageInput");
 const text=input.value.trim();
 const c=contacts.find(x=>x.id===selected);
+
 if(!text||!c)return;
-c.messages.push({text,mine:true,time:new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})});
-input.value='';
+
+c.messages.push({
+text:text,
+mine:true,
+time:new Date().toLocaleTimeString("fr-FR",{
+hour:"2-digit",
+minute:"2-digit"
+})
+});
+
+input.value="";
+saveData();
 renderMessages();
 renderContacts();
 }
-function backToContacts(){document.body.classList.remove('chat-open');}
-function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+function deleteContact(id){
+if(!confirm("Supprimer ce contact et toute sa conversation ?"))return;
+
+contacts=contacts.filter(c=>c.id!==id);
+
+if(selected===id)selected=null;
+
+saveData();
+renderContacts();
+renderMessages();
+
+if(!selected){
+document.getElementById("chatHead").innerHTML=`
+<div class="avatar">C</div>
+<div><strong>COSÉRI</strong><small>Votre messagerie intelligente</small></div>`;
+backToContacts();
 }
-function showInfo(){alert('COSÉRI — Votre espace de conversations personnalisées. Version en construction.');}
+}
+
+function backToContacts(){
+document.body.classList.remove("chat-open");
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,ch=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[ch]));
+}
+
+function showInfo(){
+alert("COSÉRI — Vos conversations sont sauvegardées sur cet appareil.");
+}
+
+loadData();
 </script>
+
 </body>
 </html>
