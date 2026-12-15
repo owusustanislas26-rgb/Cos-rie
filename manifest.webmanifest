@@ -1,0 +1,22 @@
+
+{
+  "id": "./",
+  "name": "COSÉRI",
+  "short_name": "COSÉRI",
+  "description": "Chaque conversation a son histoire.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#081d21",
+  "theme_color": "#081d21",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
