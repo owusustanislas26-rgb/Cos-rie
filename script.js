@@ -1,11 +1,13 @@
 
 const STORAGE_KEY = "coseri_data_v1";
 const PROFILE_KEY = "coseri_profile_v1";
+const THEME_KEY = "coseri_theme_v1";
 
 let contacts = [];
 let selected = null;
 let newPhoto = "";
 let profilePhoto = "";
+let currentTheme = "dark";
 
 let userProfile = {
   name: "Mon profil",
@@ -332,9 +334,7 @@ function backToContacts() {
   document.body.classList.remove("chat-open");
 }
 
-/* =====================================
-   PROFIL PERSONNEL COSÉRI
-===================================== */
+/* PROFIL PERSONNEL */
 
 function loadProfile() {
   try {
@@ -396,9 +396,10 @@ function createProfileInterface() {
   const profileStyle = document.createElement("style");
 
   profileStyle.textContent = `
-    #profileButton {
+    #profileButton, #appearanceButton {
       display:flex;
       align-items:center;
+      justify-content:center;
       gap:8px;
       background:#19383b;
       border:1px solid #315256;
@@ -407,6 +408,7 @@ function createProfileInterface() {
       border-radius:25px;
       cursor:pointer;
       max-width:160px;
+      flex-shrink:0;
     }
 
     .profile-button-avatar {
@@ -435,7 +437,7 @@ function createProfileInterface() {
       white-space:nowrap;
     }
 
-    #profileOverlay {
+    #profileOverlay, #appearanceOverlay {
       position:fixed;
       inset:0;
       z-index:20;
@@ -447,7 +449,7 @@ function createProfileInterface() {
       overflow-y:auto;
     }
 
-    #profileModal {
+    #profileModal, #appearanceModal {
       width:100%;
       max-width:420px;
       background:#102a2e;
@@ -455,9 +457,10 @@ function createProfileInterface() {
       border-radius:18px;
       padding:24px;
       margin:auto;
+      color:#edf7f6;
     }
 
-    #profileModal h2 {
+    #profileModal h2, #appearanceModal h2 {
       margin-bottom:18px;
     }
 
@@ -518,8 +521,157 @@ function createProfileInterface() {
       min-height:16px;
     }
 
+    .theme-choice {
+      width:100%;
+      padding:16px;
+      margin:10px 0;
+      border:1px solid #315256;
+      border-radius:12px;
+      background:#19363a;
+      color:#edf7f6;
+      text-align:left;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      font-size:15px;
+    }
+
+    .theme-choice.active {
+      border:2px solid #12b8a6;
+      background:#194b49;
+    }
+
+    .theme-description {
+      color:#a9c3c1;
+      font-size:12px;
+      margin-top:5px;
+    }
+
+    #appearanceModal .cancel {
+      margin-top:14px;
+      width:100%;
+    }
+
+    body.theme-light {
+      background:#f2f6f7;
+      color:#172b30;
+    }
+
+    body.theme-light header,
+    body.theme-light footer {
+      background:#ffffff;
+      color:#172b30;
+      border-color:#d8e2e5;
+    }
+
+    body.theme-light .sidebar {
+      background:#f8fbfc;
+      border-color:#d8e2e5;
+    }
+
+    body.theme-light .contact {
+      border-color:#e2e9eb;
+    }
+
+    body.theme-light .contact:hover,
+    body.theme-light .contact.active {
+      background:#e5f2f1;
+    }
+
+    body.theme-light .contact-info strong,
+    body.theme-light .side-title h2,
+    body.theme-light .brand h1 {
+      color:#172b30;
+    }
+
+    body.theme-light .contact-info small,
+    body.theme-light .brand p,
+    body.theme-light .empty,
+    body.theme-light .welcome {
+      color:#62777c;
+    }
+
+    body.theme-light .chat-head,
+    body.theme-light .composer {
+      background:#ffffff;
+      border-color:#d8e2e5;
+      color:#172b30;
+    }
+
+    body.theme-light .messages {
+      background:#f2f6f7;
+    }
+
+    body.theme-light .theirs {
+      background:#ffffff;
+      color:#172b30;
+      border:1px solid #dce6e8;
+    }
+
+    body.theme-light .mine {
+      background:#c8eee8;
+      color:#123c38;
+    }
+
+    body.theme-light .time {
+      color:#55736f;
+    }
+
+    body.theme-light .search,
+    body.theme-light .composer input {
+      background:#ffffff;
+      border-color:#cbd9dc;
+      color:#172b30;
+    }
+
+    body.theme-light .header-icon {
+      color:#172b30;
+    }
+
+    body.theme-light .modal,
+    body.theme-light #profileModal,
+    body.theme-light #appearanceModal {
+      background:#ffffff;
+      border-color:#d5e1e3;
+      color:#172b30;
+    }
+
+    body.theme-light .profile-field {
+      color:#526a70;
+    }
+
+    body.theme-light .profile-input {
+      background:#f4f8f9;
+      border-color:#cbd9dc;
+      color:#172b30;
+    }
+
+    body.theme-light .theme-choice {
+      background:#f4f8f9;
+      border-color:#cbd9dc;
+      color:#172b30;
+    }
+
+    body.theme-light .theme-choice.active {
+      background:#e0f4f0;
+      border:2px solid #0b9d8d;
+    }
+
+    body.theme-light .theme-description {
+      color:#62777c;
+    }
+
+    body.theme-light #profileButton,
+    body.theme-light #appearanceButton {
+      background:#e7f1f2;
+      border-color:#cbd9dc;
+      color:#172b30;
+    }
+
     @media(max-width:650px) {
-      #profileButton {
+      #profileButton, #appearanceButton {
         padding:5px;
         max-width:115px;
       }
@@ -531,6 +683,13 @@ function createProfileInterface() {
   `;
 
   document.head.appendChild(profileStyle);
+
+  const appearanceButton = document.createElement("button");
+  appearanceButton.id = "appearanceButton";
+  appearanceButton.type = "button";
+  appearanceButton.textContent = "☼ Thème";
+  appearanceButton.onclick = openAppearance;
+  header.appendChild(appearanceButton);
 
   const button = document.createElement("button");
   button.id = "profileButton";
@@ -547,42 +706,25 @@ function createProfileInterface() {
 
       <div class="profile-photo-area">
         <div id="profilePhotoPreview"></div>
-
         <div>
           <label class="profile-field" for="profilePhotoInput">
             Photo de profil
           </label>
-          <input
-            id="profilePhotoInput"
-            type="file"
-            accept="image/*"
-          >
+          <input id="profilePhotoInput" type="file" accept="image/*">
         </div>
       </div>
 
       <label class="profile-field" for="profileName">
         Nom d'affichage
       </label>
-
-      <input
-        class="profile-input"
-        id="profileName"
-        type="text"
-        maxlength="40"
-        placeholder="Ton nom"
-      >
+      <input class="profile-input" id="profileName" type="text"
+        maxlength="40" placeholder="Ton nom">
 
       <label class="profile-field" for="profileStatus">
         Mon statut
       </label>
-
-      <input
-        class="profile-input"
-        id="profileStatus"
-        type="text"
-        maxlength="100"
-        placeholder="Ex. Disponible, occupé..."
-      >
+      <input class="profile-input" id="profileStatus" type="text"
+        maxlength="100" placeholder="Ex. Disponible, occupé...">
 
       <p id="profileSaveStatus"></p>
 
@@ -590,7 +732,6 @@ function createProfileInterface() {
         <button class="cancel" type="button" onclick="closeProfile()">
           Fermer
         </button>
-
         <button class="add" type="button" onclick="saveProfileForm()">
           Enregistrer
         </button>
@@ -599,6 +740,40 @@ function createProfileInterface() {
   `;
 
   document.body.appendChild(overlay);
+
+  const appearanceOverlay = document.createElement("div");
+  appearanceOverlay.id = "appearanceOverlay";
+
+  appearanceOverlay.innerHTML = `
+    <div id="appearanceModal">
+      <h2>Apparence de COSÉRI</h2>
+      <p>Choisis le thème que tu préfères.</p>
+
+      <button class="theme-choice" id="darkThemeChoice"
+        onclick="setTheme('dark')">
+        <span>
+          <strong>Mode sombre</strong>
+          <span class="theme-description">L'interface actuelle.</span>
+        </span>
+        <span>🌙</span>
+      </button>
+
+      <button class="theme-choice" id="lightThemeChoice"
+        onclick="setTheme('light')">
+        <span>
+          <strong>Mode clair</strong>
+          <span class="theme-description">Une interface lumineuse.</span>
+        </span>
+        <span>☀️</span>
+      </button>
+
+      <button class="cancel" type="button" onclick="closeAppearance()">
+        Fermer
+      </button>
+    </div>
+  `;
+
+  document.body.appendChild(appearanceOverlay);
 
   $("profilePhotoInput").addEventListener("change", previewProfilePhoto);
 
@@ -613,14 +788,10 @@ function renderProfilePreview() {
 function openProfile() {
   $("profileName").value = userProfile.name;
   $("profileStatus").value = userProfile.status;
-
   profilePhoto = userProfile.photo || null;
-
   $("profilePhotoInput").value = "";
   $("profileSaveStatus").textContent = "";
-
   renderProfilePreview();
-
   $("profileOverlay").style.display = "flex";
 }
 
@@ -630,7 +801,6 @@ function closeProfile() {
 
 function previewProfilePhoto(event) {
   const file = event.target.files && event.target.files[0];
-
   if (!file) return;
 
   if (!file.type.startsWith("image/")) {
@@ -646,25 +816,16 @@ function previewProfilePhoto(event) {
     img.onload = function() {
       const canvas = document.createElement("canvas");
       const max = 300;
-
-      const scale = Math.min(
-        1,
-        max / Math.max(img.width, img.height)
-      );
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
 
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
 
       canvas.getContext("2d").drawImage(
-        img,
-        0,
-        0,
-        canvas.width,
-        canvas.height
+        img, 0, 0, canvas.width, canvas.height
       );
 
       profilePhoto = canvas.toDataURL("image/jpeg", 0.75);
-
       renderProfilePreview();
     };
 
@@ -693,6 +854,62 @@ function saveProfileForm() {
   renderProfilePreview();
 }
 
+/* PARAMÈTRES D'APPARENCE */
+
+function loadTheme() {
+  try {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+
+    currentTheme = savedTheme === "light" ? "light" : "dark";
+  } catch (error) {
+    currentTheme = "dark";
+  }
+
+  applyTheme();
+}
+
+function applyTheme() {
+  document.body.classList.toggle(
+    "theme-light",
+    currentTheme === "light"
+  );
+
+  updateThemeChoices();
+}
+
+function setTheme(theme) {
+  if (theme !== "dark" && theme !== "light") return;
+
+  currentTheme = theme;
+
+  try {
+    localStorage.setItem(THEME_KEY, currentTheme);
+  } catch (error) {
+    console.error("Impossible de sauvegarder le thème :", error);
+  }
+
+  applyTheme();
+}
+
+function openAppearance() {
+  updateThemeChoices();
+  $("appearanceOverlay").style.display = "flex";
+}
+
+function closeAppearance() {
+  $("appearanceOverlay").style.display = "none";
+}
+
+function updateThemeChoices() {
+  const dark = $("darkThemeChoice");
+  const light = $("lightThemeChoice");
+
+  if (!dark || !light) return;
+
+  dark.classList.toggle("active", currentTheme === "dark");
+  light.classList.toggle("active", currentTheme === "light");
+}
+
 document.addEventListener("DOMContentLoaded", function() {
   document.querySelectorAll('input[name="personality"]').forEach(input => {
     input.addEventListener("change", updatePersonalityCount);
@@ -701,5 +918,5 @@ document.addEventListener("DOMContentLoaded", function() {
   loadData();
   loadProfile();
   createProfileInterface();
+  loadTheme();
 });
-    
