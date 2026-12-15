@@ -1,0 +1,17 @@
+
+{
+  "name": "coseri",
+  "version": "1.0.0",
+  "private": true,
+  "description": "COSÉRI - Chaque conversation a son histoire.",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.7.1",
+    "@capacitor/android": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}
