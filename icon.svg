@@ -1,0 +1,34 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#003b3b"/>
+      <stop offset="1" stop-color="#001014"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#19fff0"/>
+      <stop offset="1" stop-color="#00a99d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+  <rect x="8" y="8" width="496" height="496" rx="102" fill="none" stroke="#00e6d5" stroke-width="5"/>
+  <g fill="url(#teal)">
+    <circle cx="354" cy="92" r="27"/>
+    <circle cx="405" cy="112" r="20"/>
+    <circle cx="303" cy="112" r="20"/>
+    <path d="M310 155 Q354 115 398 155 L408 190 H300Z"/>
+    <path d="M276 163 Q302 143 322 160 L326 190 H270Z"/>
+    <path d="M386 160 Q408 143 430 163 L436 190 H382Z"/>
+  </g>
+  <path d="M115 250 Q115 165 200 165 H340 Q425 165 425 250 V290 Q425 375 340 375 H205 L130 425 L150 350 Q115 320 115 290Z" fill="#ffffff"/>
+  <path d="M150 250 Q150 200 205 200 H335 Q390 200 390 250 V290 Q390 340 335 340 H205 L175 360 L185 325 Q150 310 150 290Z" fill="#001b20"/>
+  <path d="M305 226 A54 54 0 1 0 305 314" fill="none" stroke="url(#teal)" stroke-width="25" stroke-linecap="round"/>
+  <g fill="#19fff0">
+    <circle cx="240" cy="270" r="9"/>
+    <circle cx="275" cy="270" r="9"/>
+    <circle cx="310" cy="270" r="9"/>
+  </g>
+  <text x="256" y="454" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="bold" fill="#fff">COSÉRI</text>
+  <path d="M120 480 Q256 430 392 480" fill="none" stroke="#00e6d5" stroke-width="6" stroke-linecap="round"/>
+</svg>
+    
