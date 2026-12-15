@@ -2,12 +2,18 @@
 const STORAGE_KEY = "coseri_data_v1";
 const PROFILE_KEY = "coseri_profile_v1";
 const THEME_KEY = "coseri_theme_v1";
+const NOTIFICATION_KEY = "coseri_notifications_v1";
 
 let contacts = [];
 let selected = null;
 let newPhoto = "";
 let profilePhoto = "";
 let currentTheme = "dark";
+
+let notificationSettings = {
+  messages: true,
+  sound: true
+};
 
 let userProfile = {
   name: "Mon profil",
@@ -258,7 +264,7 @@ function renderMessages() {
         '<div class="big">💬</div>' +
         "<h2>Bienvenue dans COSÉRI</h2>" +
         "<p>Ajoutez un contact pour commencer une conversation.</p>" +
-      "</div>";
+      '</div>';
     return;
   }
 
@@ -269,7 +275,7 @@ function renderMessages() {
         "<h2>Conversation ouverte</h2>" +
         "<p>Envoyez votre premier message à " +
           escapeHTML(c.name) + ".</p>" +
-      "</div>";
+      '</div>';
     return;
   }
 
@@ -277,7 +283,7 @@ function renderMessages() {
     '<div class="bubble ' + (m.mine ? "mine" : "theirs") + '">' +
       escapeHTML(m.text) +
       '<span class="time">' + escapeHTML(m.time) + "</span>" +
-    "</div>"
+    '</div>'
   ).join("");
 
   area.scrollTop = area.scrollHeight;
@@ -396,7 +402,7 @@ function createProfileInterface() {
   const profileStyle = document.createElement("style");
 
   profileStyle.textContent = `
-    #profileButton, #appearanceButton {
+    #profileButton, #appearanceButton, #notificationButton {
       display:flex;
       align-items:center;
       justify-content:center;
@@ -437,7 +443,7 @@ function createProfileInterface() {
       white-space:nowrap;
     }
 
-    #profileOverlay, #appearanceOverlay {
+    #profileOverlay, #appearanceOverlay, #notificationOverlay {
       position:fixed;
       inset:0;
       z-index:20;
@@ -449,7 +455,7 @@ function createProfileInterface() {
       overflow-y:auto;
     }
 
-    #profileModal, #appearanceModal {
+    #profileModal, #appearanceModal, #notificationModal {
       width:100%;
       max-width:420px;
       background:#102a2e;
@@ -460,7 +466,8 @@ function createProfileInterface() {
       color:#edf7f6;
     }
 
-    #profileModal h2, #appearanceModal h2 {
+    #profileModal h2, #appearanceModal h2,
+    #notificationModal h2 {
       margin-bottom:18px;
     }
 
@@ -549,9 +556,46 @@ function createProfileInterface() {
       margin-top:5px;
     }
 
-    #appearanceModal .cancel {
+    #appearanceModal .cancel,
+    #notificationModal .cancel {
       margin-top:14px;
       width:100%;
+    }
+
+    .notification-option {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:16px 0;
+      border-bottom:1px solid #315256;
+    }
+
+    .notification-option strong {
+      display:block;
+      font-size:14px;
+    }
+
+    .notification-option small {
+      display:block;
+      margin-top:5px;
+      color:#a9c3c1;
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .notification-option input {
+      width:22px;
+      height:22px;
+      accent-color:#12b8a6;
+      flex-shrink:0;
+    }
+
+    #notificationStatus {
+      font-size:12px;
+      color:#12c4ad;
+      margin-top:14px;
+      line-height:1.5;
     }
 
     body.theme-light {
@@ -632,7 +676,8 @@ function createProfileInterface() {
 
     body.theme-light .modal,
     body.theme-light #profileModal,
-    body.theme-light #appearanceModal {
+    body.theme-light #appearanceModal,
+    body.theme-light #notificationModal {
       background:#ffffff;
       border-color:#d5e1e3;
       color:#172b30;
@@ -664,16 +709,26 @@ function createProfileInterface() {
     }
 
     body.theme-light #profileButton,
-    body.theme-light #appearanceButton {
+    body.theme-light #appearanceButton,
+    body.theme-light #notificationButton {
       background:#e7f1f2;
       border-color:#cbd9dc;
       color:#172b30;
     }
 
+    body.theme-light .notification-option {
+      border-color:#d8e2e5;
+    }
+
+    body.theme-light .notification-option small {
+      color:#62777c;
+    }
+
     @media(max-width:650px) {
-      #profileButton, #appearanceButton {
+      #profileButton, #appearanceButton, #notificationButton {
         padding:5px;
         max-width:115px;
+        font-size:11px;
       }
 
       .profile-button-name {
@@ -683,6 +738,13 @@ function createProfileInterface() {
   `;
 
   document.head.appendChild(profileStyle);
+
+  const notificationButton = document.createElement("button");
+  notificationButton.id = "notificationButton";
+  notificationButton.type = "button";
+  notificationButton.textContent = "🔔 Notifications";
+  notificationButton.onclick = openNotifications;
+  header.appendChild(notificationButton);
 
   const appearanceButton = document.createElement("button");
   appearanceButton.id = "appearanceButton";
@@ -775,6 +837,46 @@ function createProfileInterface() {
 
   document.body.appendChild(appearanceOverlay);
 
+  const notificationOverlay = document.createElement("div");
+  notificationOverlay.id = "notificationOverlay";
+
+  notificationOverlay.innerHTML = `
+    <div id="notificationModal">
+      <h2>🔔 Notifications</h2>
+      <p>Personnalise les alertes de COSÉRI.</p>
+
+      <label class="notification-option">
+        <span>
+          <strong>Notifications de messages</strong>
+          <small>Autoriser les alertes pour les nouveaux messages.</small>
+        </span>
+        <input type="checkbox" id="messageNotifications">
+      </label>
+
+      <label class="notification-option">
+        <span>
+          <strong>Sons</strong>
+          <small>Activer les sons des notifications.</small>
+        </span>
+        <input type="checkbox" id="soundNotifications">
+      </label>
+
+      <p id="notificationStatus"></p>
+
+      <button class="add" type="button"
+        style="width:100%;margin-top:18px"
+        onclick="saveNotificationSettings()">
+        Enregistrer les paramètres
+      </button>
+
+      <button class="cancel" type="button" onclick="closeNotifications()">
+        Fermer
+      </button>
+    </div>
+  `;
+
+  document.body.appendChild(notificationOverlay);
+
   $("profilePhotoInput").addEventListener("change", previewProfilePhoto);
 
   renderProfileButton();
@@ -859,7 +961,6 @@ function saveProfileForm() {
 function loadTheme() {
   try {
     const savedTheme = localStorage.getItem(THEME_KEY);
-
     currentTheme = savedTheme === "light" ? "light" : "dark";
   } catch (error) {
     currentTheme = "dark";
@@ -910,6 +1011,67 @@ function updateThemeChoices() {
   light.classList.toggle("active", currentTheme === "light");
 }
 
+/* PARAMÈTRES DE NOTIFICATIONS */
+
+function loadNotificationSettings() {
+  try {
+    const saved = localStorage.getItem(NOTIFICATION_KEY);
+
+    if (saved) {
+      const data = JSON.parse(saved);
+
+      notificationSettings = {
+        messages: data.messages !== false,
+        sound: data.sound !== false
+      };
+    }
+  } catch (error) {
+    console.error("Erreur de chargement des notifications :", error);
+  }
+
+  updateNotificationChoices();
+}
+
+function updateNotificationChoices() {
+  const messages = $("messageNotifications");
+  const sound = $("soundNotifications");
+
+  if (!messages || !sound) return;
+
+  messages.checked = notificationSettings.messages;
+  sound.checked = notificationSettings.sound;
+}
+
+function openNotifications() {
+  updateNotificationChoices();
+  $("notificationStatus").textContent = "";
+  $("notificationOverlay").style.display = "flex";
+}
+
+function closeNotifications() {
+  $("notificationOverlay").style.display = "none";
+}
+
+function saveNotificationSettings() {
+  notificationSettings.messages = $("messageNotifications").checked;
+  notificationSettings.sound = $("soundNotifications").checked;
+
+  try {
+    localStorage.setItem(
+      NOTIFICATION_KEY,
+      JSON.stringify(notificationSettings)
+    );
+
+    $("notificationStatus").textContent =
+      "Tes préférences de notifications ont été sauvegardées.";
+
+  } catch (error) {
+    $("notificationStatus").textContent =
+      "Impossible de sauvegarder ces paramètres.";
+    console.error(error);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", function() {
   document.querySelectorAll('input[name="personality"]').forEach(input => {
     input.addEventListener("change", updatePersonalityCount);
@@ -919,4 +1081,5 @@ document.addEventListener("DOMContentLoaded", function() {
   loadProfile();
   createProfileInterface();
   loadTheme();
+  loadNotificationSettings();
 });
